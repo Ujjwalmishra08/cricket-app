@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Cricket Stats App</title>
+    <style>
+        body {
+            background-color: #1a1a2e;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        h1 {
+            color: #00d4aa;
+            margin-top: 40px;
+        }
+
+        button {
+            background-color: #00d4aa;
+            color: black;
+            padding: 12px 24px;
+            margin: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .section {
+            display: none;
+            margin: 30px auto;
+            background: #16213e;
+            padding: 20px;
+            border-radius: 10px;
+            width: 70%;
+        }
+
+        .match-card {
+            background: #0f3460;
+            padding: 10px;
+            margin: 10px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Cricket Stats App</h1>
+    <button onclick="showSection('upcoming')">Upcoming Matches</button>
+
+    <div id="upcoming" class="section">
+        <h2>📅 Live Matches</h2>
+        <div id="matches-list">Loading...</div>
+    </div>
+
+    <script>
+        const API_KEY = "e89d6f13-4ccc-4b3d-8be8-b4675f183c67";
+
+        function showSection(id) {
+            document.querySelectorAll('.section')
+                .forEach(s => s.style.display = 'none');
+            document.getElementById(id).style.display = 'block';
+            if (id === 'upcoming') loadMatches();
+        }
+
+        async function loadMatches() {
+            document.getElementById('matches-list').innerHTML = 'Loading...';
+            try {
+                const res = await fetch(
+                    `https://api.cricapi.com/v1/currentMatches?apikey=${API_KEY}&offset=0`
+                );
+                const data = await res.json();
+                if (data.data) {
+                    let html = '';
+                    data.data.forEach(match => {
+                        html += `<div class="match-card">
+                <p><b>${match.name}</b></p>
+                <p>${match.status}</p>
+              </div>`;
+                    });
+                    document.getElementById('matches-list').innerHTML = html;
+                }
+            } catch (e) {
+                document.getElementById('matches-list').innerHTML = 'Error loading data';
+            }
+        }
+    </script>
+</body>
+
+</html>
